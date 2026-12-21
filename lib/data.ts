@@ -19,17 +19,6 @@ export interface SimplePost {
   tags?: string[];
 }
 
-export interface TechSkill {
-  name: string;
-  icon?: string;
-  invertInDark?: boolean;
-}
-
-export interface TechStackCategory {
-  category: string;
-  skills: TechSkill[];
-}
-
 export interface ExperienceItem {
   year: string;
   role: string;
@@ -51,57 +40,11 @@ export const PERSONAL_INFO = {
   availability: "Available for interesting projects & engineering roles",
 };
 
+export const CURRENT_FOCUS = "Building Chromaline and exploring AI pipelines.";
+
 export const SOCIAL_LINKS = [
   { name: "GitHub", url: "https://github.com/ThaminduDasanayake" },
   { name: "LinkedIn", url: "https://www.linkedin.com/in/thamindu-dasanayake/" },
-];
-
-export const TECH_STACK: TechStackCategory[] = [
-  {
-    category: "Frontend",
-    skills: [
-      { name: "Next.js", icon: "logos/nextjs.svg", invertInDark: true },
-      { name: "React", icon: "logos/react.svg" },
-      { name: "TypeScript", icon: "logos/typescript.svg" },
-      { name: "Tailwind CSS", icon: "logos/tailwind.svg" },
-      { name: "JavaScript", icon: "logos/javascript.svg" },
-      { name: "GSAP", icon: "logos/gsap.svg" },
-      { name: "Three.js", icon: "logos/threejs.svg", invertInDark: true },
-    ],
-  },
-  {
-    category: "Backend & Databases",
-    skills: [
-      { name: "Node.js", icon: "logos/nodejs.svg" },
-      { name: "Express", icon: "logos/express.svg", invertInDark: true },
-      { name: "PostgreSQL", icon: "logos/postgresql.svg" },
-      { name: "MongoDB", icon: "logos/mongodb.svg" },
-      { name: "MySQL", icon: "logos/mysql.svg" },
-      { name: "Firebase", icon: "logos/firebase.svg" },
-    ],
-  },
-  {
-    category: "AI & Systems",
-    skills: [
-      { name: "Python", icon: "logos/python.svg" },
-      { name: "Streamlit", icon: "logos/streamlit.svg" },
-      { name: "LangChain" },
-      { name: "LangGraph" },
-      { name: "Ollama" },
-      { name: "FastAPI" },
-    ],
-  },
-  {
-    category: "Tools & DevOps",
-    skills: [
-      { name: "Docker", icon: "logos/docker.svg" },
-      { name: "Git", icon: "logos/git.svg" },
-      { name: "GitHub", icon: "logos/github.svg", invertInDark: true },
-      { name: "Vercel", icon: "logos/vercel.svg", invertInDark: true },
-      { name: "Postman", icon: "logos/postman.svg" },
-      { name: "Sanity", icon: "logos/sanity.svg" },
-    ],
-  },
 ];
 
 export const SIMPLE_POSTS: SimplePost[] = [

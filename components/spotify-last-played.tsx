@@ -1,0 +1,209 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
+import { ArrowUpRightIcon, SpotifyLogoIcon } from "@phosphor-icons/react";
+import type { SpotifyTrack } from "@/lib/spotify";
+
+const POLL_INTERVAL_MS = 60_000;
+
+const TILE_CLASSES =
+  "group border-border/50 relative col-span-2 flex min-h-64 overflow-hidden rounded-2xl border sm:col-span-4 sm:row-span-2 sm:min-h-0";
+const PILL_CLASSES =
+  "inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 font-mono text-[10px] tracking-wider text-white/90 uppercase backdrop-blur-md";
+
+function formatRelativeTime(playedAt: string | null): string | null {
+  if (!playedAt) return null;
+
+  const diffMs = Date.now() - new Date(playedAt).getTime();
+  if (Number.isNaN(diffMs) || diffMs < 0) return null;
+
+  const minutes = Math.floor(diffMs / 60_000);
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+export function SpotifyLastPlayed() {
+  const [track, setTrack] = useState<SpotifyTrack | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const loadTrack = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const response = await fetch("/api/spotify", {
+        cache: "no-store",
+        signal,
+      });
+      if (!response.ok) return;
+
+      const data = (await response.json()) as { track: SpotifyTrack | null };
+      setTrack(data.track);
+    } catch (error) {
+      if ((error as Error).name !== "AbortError") {
+        console.error("Failed to load Spotify track:", error);
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setIsLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const initialLoad = window.setTimeout(() => {
+      void loadTrack(controller.signal);
+    }, 0);
+
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void loadTrack();
+      }
+    }, POLL_INTERVAL_MS);
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        void loadTrack();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    return () => {
+      controller.abort();
+      window.clearTimeout(initialLoad);
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [loadTrack]);
+
+  if (isLoading) {
+    return (
+      <div
+        className={`${TILE_CLASSES} bg-muted/10 flex flex-col justify-between p-4`}
+      >
+        <div className="bg-muted h-6 w-24 animate-pulse rounded-full" />
+        <div className="space-y-2">
+          <div className="bg-muted h-4 w-3/4 animate-pulse rounded" />
+          <div className="bg-muted h-3 w-1/2 animate-pulse rounded" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!track) {
+    return (
+      <div
+        className={`${TILE_CLASSES} flex flex-col justify-between bg-[#0c0f0d] p-4`}
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(29,185,84,0.2),transparent_60%)]" />
+
+        <span className={`${PILL_CLASSES} relative z-10`}>
+          <SpotifyLogoIcon size={11} weight="fill" className="text-[#1DB954]" />
+          Spotify
+        </span>
+
+        <div className="relative z-10 flex flex-1 items-center justify-center">
+          <div className="relative">
+            <div className="absolute inset-0 rounded-2xl bg-[#1DB954]/25 blur-2xl" />
+            <div className="relative flex h-20 w-20 -rotate-6 items-center justify-center rounded-2xl border border-[#1DB954]/25 bg-gradient-to-br from-[#18271c] to-[#0b0f0c] shadow-2xl">
+              <SpotifyLogoIcon
+                size={42}
+                weight="fill"
+                className="text-[#1DB954]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <p className="relative z-10 text-sm font-medium text-white/90">
+          Not listening right now
+        </p>
+      </div>
+    );
+  }
+
+  const relativeTime = track.isPlaying
+    ? null
+    : formatRelativeTime(track.playedAt);
+
+  const content = (
+    <>
+      {track.albumArt ? (
+        <>
+          <Image
+            src={track.albumArt}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 360px"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20" />
+        </>
+      ) : (
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1DB954]/25 via-[#0e1a12] to-black" />
+      )}
+
+      <div className="relative z-10 flex w-full flex-1 flex-col justify-between p-4">
+        <span className={PILL_CLASSES}>
+          {track.isPlaying ? (
+            <>
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1DB954] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#1DB954]" />
+              </span>
+              Now playing
+            </>
+          ) : (
+            <>
+              <SpotifyLogoIcon
+                size={11}
+                weight="fill"
+                className="text-[#1DB954]"
+              />
+              Last played{relativeTime ? ` · ${relativeTime}` : ""}
+            </>
+          )}
+        </span>
+
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate text-base font-medium text-white sm:text-lg">
+              {track.title}
+            </p>
+            <p className="mt-0.5 truncate text-xs text-white/70 sm:text-sm">
+              {track.artist}
+              {track.album ? ` · ${track.album}` : ""}
+            </p>
+          </div>
+
+          {track.trackUrl && (
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform group-hover:scale-105">
+              <ArrowUpRightIcon size={16} weight="bold" />
+            </span>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  if (track.trackUrl) {
+    return (
+      <a
+        href={track.trackUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={TILE_CLASSES}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return <div className={TILE_CLASSES}>{content}</div>;
+}
