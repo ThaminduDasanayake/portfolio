@@ -111,7 +111,7 @@ export function SpotifyLastPlayed() {
         <div className="relative z-10 flex flex-1 items-center justify-center">
           <div className="relative">
             <div className="absolute inset-0 rounded-2xl bg-[#1DB954]/25 blur-2xl" />
-            <div className="relative flex h-20 w-20 -rotate-6 items-center justify-center rounded-2xl border border-[#1DB954]/25 bg-gradient-to-br from-[#18271c] to-[#0b0f0c] shadow-2xl">
+            <div className="relative flex h-20 w-20 -rotate-6 items-center justify-center rounded-2xl border border-[#1DB954]/25 bg-linear-to-br from-[#18271c] to-[#0b0f0c] shadow-2xl">
               <SpotifyLogoIcon
                 size={42}
                 weight="fill"
@@ -140,13 +140,14 @@ export function SpotifyLastPlayed() {
             src={track.albumArt}
             alt=""
             fill
+            loading="eager"
             sizes="(max-width: 640px) 100vw, 360px"
             className="object-cover transition-transform duration-700 group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/20" />
+          <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/20" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#1DB954]/25 via-[#0e1a12] to-black" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#1DB954]/25 via-[#0e1a12] to-black" />
       )}
 
       <div className="relative z-10 flex w-full flex-1 flex-col justify-between p-4">
