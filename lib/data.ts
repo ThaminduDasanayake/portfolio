@@ -29,7 +29,7 @@ export interface ExperienceItem {
 
 export const PERSONAL_INFO = {
   name: "Thamindu Dasanayake",
-  link: "https://thamindu-dasanayake.vercel.app/",
+  link: "https://thamindu.runs-on.dev/",
   handle: "@thamindud",
   brand: "THAMINDU",
   location: "Colombo, Sri Lanka",
