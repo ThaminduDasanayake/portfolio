@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { Header } from "@/components/header";
-import { Stack } from "@/components/stack";
+import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Posts } from "@/components/posts";
 import { Experience } from "@/components/experience";
@@ -23,7 +23,7 @@ export default function HomePage() {
         <Separator />
         <Projects onOpenArchive={() => setIsArchiveOpen(true)} />
         <Separator />
-        <Stack />
+        <Bento />
         <Separator />
         <Experience />
         <Separator />
