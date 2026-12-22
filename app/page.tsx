@@ -5,7 +5,6 @@ import { ScrollProgress } from "@/components/scroll-progress";
 import { Header } from "@/components/header";
 import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
-import { Posts } from "@/components/posts";
 import { Experience } from "@/components/experience";
 import { Connect } from "@/components/connect";
 import { ArchiveModal } from "@/components/archive-modal";
@@ -26,8 +25,6 @@ export default function HomePage() {
         <Bento />
         <Separator />
         <Experience />
-        <Separator />
-        <Posts />
         <Separator />
         <Connect />
       </div>
