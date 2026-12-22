@@ -78,7 +78,7 @@ function ConnectTile() {
       <div className="min-w-0">
         <h3 className={LABEL_CLASSES}>Connect</h3>
         <p className="text-muted-foreground mt-1 text-xs">
-          Let&apos;s build something.
+          {PERSONAL_INFO.availability}
         </p>
       </div>
 

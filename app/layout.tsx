@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import { Space_Mono, Space_Grotesk, Geist } from "next/font/google";
+import { Space_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-
-const spaceGroteskHeading = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
 
 const geist = Geist({
   subsets: ["latin"],
@@ -58,7 +52,6 @@ export default function RootLayout({
         "dark antialiased",
         spaceMono.variable,
         geist.variable,
-        spaceGroteskHeading.variable,
         "font-sans"
       )}
     >

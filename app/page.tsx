@@ -1,17 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import { ScrollProgress } from "@/components/scroll-progress";
 import { Header } from "@/components/header";
 import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
-import { Connect } from "@/components/connect";
 import { Separator } from "@/components/ui/separator";
 
 export default function HomePage() {
-  const [isArchiveOpen, setIsArchiveOpen] = useState(false);
-
   return (
     <main className="bg-background text-foreground min-h-screen min-w-80 overflow-x-clip">
       <ScrollProgress className="bg-muted-foreground/60 fixed top-0 z-50 h-0.5" />
@@ -24,8 +20,6 @@ export default function HomePage() {
         <Bento />
         <Separator />
         <Experience />
-        <Separator />
-        <Connect />
       </div>
     </main>
   );
