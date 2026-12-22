@@ -24,7 +24,6 @@ export const PERSONAL_INFO = {
   handle: "@thamindud",
   brand: "THAMINDU",
   location: "Colombo, Sri Lanka",
-  timezone: "GMT+5:30",
   email: "thamindudasanayake@gmail.com",
   roleTitle: "Software Engineer",
   bio: "Software Engineer who loves to experiment, architect resilient systems, and build intuitive digital products with Next.js, TypeScript, Node.js, and AI workflows.",
@@ -36,6 +35,8 @@ export const CURRENT_FOCUS = "Building Chromaline and exploring AI pipelines.";
 export const SOCIAL_LINKS = [
   { name: "GitHub", url: "https://github.com/ThaminduDasanayake" },
   { name: "LinkedIn", url: "https://www.linkedin.com/in/thamindu-dasanayake/" },
+  { name: "Instagram", url: "https://www.instagram.com/thamindudasanayake/" },
+  { name: "X", url: "" },
 ];
 
 export const SELECTED_PROJECTS: Project[] = [

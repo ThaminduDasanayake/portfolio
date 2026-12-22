@@ -1,8 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import {
+  CheckIcon,
+  CopyIcon,
+  GithubLogoIcon,
+  InstagramLogoIcon,
+  LinkedinLogoIcon,
+  XLogoIcon,
+} from "@phosphor-icons/react";
 import { CURRENT_FOCUS, PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 import { SpotifyLastPlayed } from "@/components/spotify-last-played";
 
@@ -11,27 +17,26 @@ const TILE_CLASSES =
 const LABEL_CLASSES =
   "text-muted-foreground font-mono text-[10px] tracking-wider uppercase";
 
+const SOCIAL_ICONS = {
+  GitHub: GithubLogoIcon,
+  LinkedIn: LinkedinLogoIcon,
+  Instagram: InstagramLogoIcon,
+  X: XLogoIcon,
+} as const;
+
 function LocalTimeTile() {
-  const [clock, setClock] = useState<{ time: string; date: string } | null>(
-    null
-  );
+  const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
     const updateClock = () => {
-      const now = new Date();
-      setClock({
-        time: now.toLocaleTimeString("en-US", {
+      setTime(
+        new Date().toLocaleTimeString("en-US", {
           timeZone: "Asia/Colombo",
           hour: "2-digit",
           minute: "2-digit",
           hour12: true,
-        }),
-        date: now.toLocaleDateString("en-US", {
-          timeZone: "Asia/Colombo",
-          day: "numeric",
-          month: "short",
-        }),
-      });
+        })
+      );
     };
 
     updateClock();
@@ -47,12 +52,11 @@ function LocalTimeTile() {
 
       <div className="mt-auto">
         <p className="text-foreground font-mono text-[22px] leading-none font-semibold tracking-tight tabular-nums sm:text-2xl">
-          {clock?.time ?? "--:-- --"}
+          {time ?? "--:-- --"}
         </p>
-        <div className="text-muted-foreground mt-2 flex items-center justify-between gap-2 font-mono text-[10px] tracking-wider uppercase">
-          <span>{clock?.date ?? "—"}</span>
-          <span>{PERSONAL_INFO.timezone}</span>
-        </div>
+        <p className="text-muted-foreground mt-2 truncate font-mono text-[10px] tracking-wider uppercase">
+          {PERSONAL_INFO.location}
+        </p>
       </div>
     </div>
   );
@@ -73,21 +77,19 @@ function ConnectTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} col-span-2 p-3.5 sm:col-span-6 sm:flex-row sm:items-center sm:justify-between sm:gap-4`}
+      className={`${TILE_CLASSES} col-span-2 p-3.5 sm:col-span-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4`}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 sm:flex-1">
         <h3 className={LABEL_CLASSES}>Connect</h3>
         <p className="text-muted-foreground mt-1 text-xs">
           {PERSONAL_INFO.availability}
         </p>
-      </div>
 
-      <div className="mt-3 flex min-w-0 items-center gap-2 sm:mt-0">
         <button
           type="button"
           onClick={handleCopyEmail}
           aria-label="Copy email address"
-          className="border-border/70 bg-background/50 text-foreground hover:bg-muted/40 hover:border-border inline-flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 font-mono text-[11px] transition-all active:scale-95 sm:flex-none"
+          className="border-border/70 bg-background/50 text-foreground hover:bg-muted/40 hover:border-border mt-3 inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 font-mono text-[11px] transition-all active:scale-95 sm:w-auto"
         >
           <span className="truncate">{PERSONAL_INFO.email}</span>
           {copied ? (
@@ -96,25 +98,36 @@ function ConnectTile() {
             <CopyIcon size={13} className="text-muted-foreground shrink-0" />
           )}
         </button>
+      </div>
 
-        {SOCIAL_LINKS.map((link) => (
-          <a
-            key={link.name}
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={link.name}
-            className="border-border/60 bg-background/50 hover:bg-muted/60 hover:border-border flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors"
-          >
-            <Image
-              src={`/socials/${link.name.toLowerCase()}.svg`}
-              alt=""
-              width={16}
-              height={16}
-              className="h-4 w-4 object-contain"
-            />
-          </a>
-        ))}
+      <div className="mt-3 grid grid-cols-2 gap-2 self-end sm:mt-0 sm:shrink-0">
+        {SOCIAL_LINKS.map((link) => {
+          const Icon = SOCIAL_ICONS[link.name as keyof typeof SOCIAL_ICONS];
+          const squareClasses =
+            "border-border/60 bg-background/50 flex h-11 w-11 items-center justify-center rounded-xl border transition-colors";
+
+          return link.url ? (
+            <a
+              key={link.name}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={link.name}
+              className={`${squareClasses} hover:bg-muted/60 hover:border-border`}
+            >
+              <Icon size={18} />
+            </a>
+          ) : (
+            <span
+              key={link.name}
+              role="img"
+              aria-label={`${link.name} (link coming soon)`}
+              className={`${squareClasses} text-muted-foreground`}
+            >
+              <Icon size={18} />
+            </span>
+          );
+        })}
       </div>
     </div>
   );
@@ -127,7 +140,7 @@ export function Bento() {
         Now
       </h2>
 
-      <div className="grid grid-cols-2 gap-3 sm:auto-rows-[7.25rem] sm:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:auto-rows-[minmax(7.25rem,auto)] sm:grid-cols-6">
         <SpotifyLastPlayed />
 
         <LocalTimeTile />
