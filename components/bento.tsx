@@ -40,7 +40,7 @@ function LocalTimeTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} from-muted/20 col-span-1 min-h-28 bg-gradient-to-br to-transparent p-3.5 sm:col-span-2 sm:min-h-0`}
+      className={`${TILE_CLASSES} from-muted/20 col-span-1 min-h-28 bg-gradient-to-br to-transparent p-3.5 sm:col-span-2 sm:row-span-2 sm:min-h-0`}
     >
       <h3 className={LABEL_CLASSES}>Local time</h3>
 
@@ -163,7 +163,7 @@ function SocialLinks() {
 export function Bento() {
   return (
     <section className="w-full space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:auto-rows-[minmax(7.25rem,auto)] sm:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
         <SpotifyLastPlayed />
 
         <LocalTimeTile />
