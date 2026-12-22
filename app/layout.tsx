@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Space_Mono, Space_Grotesk, Geist } from "next/font/google";
+import { Space_Mono, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
-
-const spaceGroteskHeading = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-heading",
-  display: "swap",
-});
+import { ReactNode } from "react";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -47,7 +42,7 @@ export const metadata: Metadata = {
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>) {
   return (
     <html
@@ -58,7 +53,6 @@ export default function RootLayout({
         "dark antialiased",
         spaceMono.variable,
         geist.variable,
-        spaceGroteskHeading.variable,
         "font-sans"
       )}
     >

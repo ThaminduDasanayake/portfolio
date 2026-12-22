@@ -71,7 +71,6 @@
 
 @theme inline {
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-heading);
   --font-mono: var(--font-mono);
 
   --color-background: var(--background);
@@ -92,12 +91,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-
-  /* Dual Color Post Themes */
-  /*--color-post-bg: var(--post-bg, var(--background));*/
-  /*--color-post-fg: var(--post-fg, var(--foreground));*/
-  /*--color-post-muted: color-mix(in srgb, var(--color-post-fg) 70%, transparent);*/
-  /*--color-post-border: color-mix(in srgb, var(--color-post-fg) 18%, transparent);*/
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
@@ -140,15 +133,7 @@
   }
 }
 
-@utility hero-display-title {
-  @apply font-heading text-center text-[clamp(3rem,17vw,26rem)] leading-[0.85] font-medium tracking-tighter uppercase;
-}
-
-@utility hero-description {
-  @apply font-sans text-2xl leading-tight font-normal tracking-normal sm:text-3xl md:text-5xl;
-}
-
-/* Custom scrollbar for archive modal */
+/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -165,40 +150,4 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--muted-foreground);
-}
-
-/* Post Typography */
-.prose-custom {
-  color: inherit;
-}
-
-.prose-custom h1,
-.prose-custom h2,
-.prose-custom h3,
-.prose-custom h4 {
-  color: inherit;
-}
-
-.prose-custom p,
-.prose-custom ul,
-.prose-custom ol {
-  color: inherit;
-  opacity: 0.85;
-}
-
-.prose-custom strong,
-.prose-custom b {
-  color: inherit;
-  opacity: 1;
-}
-
-.prose-custom a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  transition: opacity 0.2s;
-}
-
-.prose-custom a:hover {
-  opacity: 0.75;
 }
