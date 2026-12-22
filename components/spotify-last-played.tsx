@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { ArrowUpRightIcon, SpotifyLogoIcon } from "@phosphor-icons/react";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { SpotifyTrack } from "@/lib/spotify";
 
 const POLL_INTERVAL_MS = 60_000;
@@ -104,18 +104,26 @@ export function SpotifyLastPlayed() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(29,185,84,0.2),transparent_60%)]" />
 
         <span className={`${PILL_CLASSES} relative z-10`}>
-          <SpotifyLogoIcon size={11} weight="fill" className="text-[#1DB954]" />
+          <Image
+            src="/logos/spotify.svg"
+            alt=""
+            width={12}
+            height={12}
+            className="h-3 w-3 object-contain"
+          />
           Spotify
         </span>
 
         <div className="relative z-10 flex flex-1 items-center justify-center">
           <div className="relative">
-            <div className="absolute inset-0 rounded-2xl bg-[#1DB954]/25 blur-2xl" />
-            <div className="relative flex h-20 w-20 -rotate-6 items-center justify-center rounded-2xl border border-[#1DB954]/25 bg-linear-to-br from-[#18271c] to-[#0b0f0c] shadow-2xl">
-              <SpotifyLogoIcon
-                size={42}
-                weight="fill"
-                className="text-[#1DB954]"
+            <div className="absolute inset-0 rounded-2xl bg-[#1ed760]/25 blur-2xl" />
+            <div className="relative flex h-20 w-20 -rotate-6 items-center justify-center rounded-2xl border border-[#1ed760]/25 bg-linear-to-br from-[#18271c] to-[#0b0f0c] shadow-2xl">
+              <Image
+                src="/logos/spotify.svg"
+                alt=""
+                width={42}
+                height={42}
+                className="h-10.5 w-10.5 object-contain"
               />
             </div>
           </div>
@@ -147,7 +155,7 @@ export function SpotifyLastPlayed() {
           <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/20" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-linear-to-br from-[#1DB954]/25 via-[#0e1a12] to-black" />
+        <div className="absolute inset-0 bg-linear-to-br from-[#1ed760]/25 via-[#0e1a12] to-black" />
       )}
 
       <div className="relative z-10 flex w-full flex-1 flex-col justify-between p-4">
@@ -155,17 +163,19 @@ export function SpotifyLastPlayed() {
           {track.isPlaying ? (
             <>
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1DB954] opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#1DB954]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1ed760] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#1ed760]" />
               </span>
               Now playing
             </>
           ) : (
             <>
-              <SpotifyLogoIcon
-                size={11}
-                weight="fill"
-                className="text-[#1DB954]"
+              <Image
+                src="/logos/spotify.svg"
+                alt=""
+                width={14}
+                height={14}
+                className="h-3.5 w-3.5 object-contain"
               />
               Last played{relativeTime ? ` · ${relativeTime}` : ""}
             </>

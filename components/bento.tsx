@@ -12,10 +12,10 @@ const LABEL_CLASSES =
   "text-muted-foreground font-mono text-[10px] tracking-wider uppercase";
 
 const SOCIAL_ICONS = {
-  GitHub: "/socials/github.svg",
-  LinkedIn: "/socials/linkedin.svg",
-  Instagram: "/instagram.svg",
-  X: "/x-twitter.svg",
+  GitHub: "/logos/github.svg",
+  LinkedIn: "/logos/linkedin.svg",
+  Instagram: "/logos/instagram.svg",
+  X: "/logos/x-twitter.svg",
 } as const;
 
 function LocalTimeTile() {
@@ -103,7 +103,7 @@ function ConnectTile() {
             link.name === "X" ? (
               <span
                 aria-hidden
-                className="h-[18px] w-[18px] bg-current"
+                className="h-4.5 w-4.5 bg-current"
                 style={{
                   maskImage: `url(${iconSrc})`,
                   maskSize: "contain",
@@ -121,7 +121,7 @@ function ConnectTile() {
                 alt=""
                 width={18}
                 height={18}
-                className="h-[18px] w-[18px] object-contain"
+                className="h-4.5 w-4.5 object-contain"
               />
             );
 
