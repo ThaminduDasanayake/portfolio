@@ -30,7 +30,7 @@ export const PERSONAL_INFO = {
   availability: "Available for interesting projects & engineering roles",
 };
 
-export const CURRENT_FOCUS = "Building Chromaline and exploring AI pipelines.";
+export const CURRENT_FOCUS = "Building Chromaline and curating Syntax Stash.";
 
 export const SOCIAL_LINKS = [
   { name: "GitHub", url: "https://github.com/ThaminduDasanayake" },
