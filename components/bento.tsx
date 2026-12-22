@@ -40,7 +40,7 @@ function LocalTimeTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} from-muted/20 col-span-1 min-h-28 bg-gradient-to-br to-transparent p-3.5 sm:col-span-2 sm:row-span-2 sm:min-h-0`}
+      className={`${TILE_CLASSES} from-muted/20 col-span-1 min-h-28 bg-gradient-to-br to-transparent p-3.5 sm:col-span-2 sm:min-h-0`}
     >
       <h3 className={LABEL_CLASSES}>Local time</h3>
 
@@ -71,7 +71,7 @@ function ConnectTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} col-span-2 justify-between p-3.5 sm:col-span-4`}
+      className={`${TILE_CLASSES} order-4 col-span-2 justify-between p-3.5 sm:order-none sm:col-span-4`}
     >
       <div>
         <h3 className={LABEL_CLASSES}>Connect</h3>
@@ -97,10 +97,18 @@ function ConnectTile() {
   );
 }
 
-function SocialLinks() {
+function SocialLinks({
+  links,
+  className = "",
+}: {
+  links: typeof SOCIAL_LINKS;
+  className?: string;
+}) {
   return (
-    <div className="col-span-2 ml-auto grid w-fit grid-cols-2 gap-2 self-end sm:col-span-2 sm:ml-0 sm:w-full">
-      {SOCIAL_LINKS.map((link) => {
+    <div
+      className={`col-span-2 ml-auto grid w-fit grid-cols-2 gap-2 self-center sm:col-span-2 sm:ml-0 sm:w-full ${className}`}
+    >
+      {links.map((link) => {
         const squareClasses =
           "border-border/60 bg-background/50 flex h-14 w-14 items-center justify-center rounded-2xl border transition-colors [corner-shape:squircle] sm:h-auto sm:w-full sm:aspect-square";
         const iconSrc = SOCIAL_ICONS[link.name as keyof typeof SOCIAL_ICONS];
@@ -177,8 +185,15 @@ export function Bento() {
           </p>
         </div>
 
+        <SocialLinks
+          links={SOCIAL_LINKS.slice(0, 2)}
+          className="order-5 sm:order-none"
+        />
         <ConnectTile />
-        <SocialLinks />
+        <SocialLinks
+          links={SOCIAL_LINKS.slice(2)}
+          className="order-6 sm:order-none"
+        />
       </div>
     </section>
   );
