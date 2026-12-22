@@ -1,28 +1,16 @@
 "use client";
 
-import { ArrowUpRightIcon, FolderOpenIcon } from "@phosphor-icons/react";
-import { SELECTED_PROJECTS, ARCHIVE_PROJECTS } from "@/lib/data";
+import { ArrowUpRightIcon } from "@phosphor-icons/react";
+import { SELECTED_PROJECTS } from "@/lib/data";
 import AnimatedUnderline from "@/components/ui/animated-underline";
 
-interface MinimalProjectsProps {
-  onOpenArchive: () => void;
-}
-
-export function Projects({ onOpenArchive }: MinimalProjectsProps) {
+export function Projects() {
   return (
     <section className="w-full space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
           Projects
         </h2>
-        <button
-          type="button"
-          onClick={onOpenArchive}
-          className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 font-mono text-xs transition-colors"
-        >
-          <FolderOpenIcon weight="duotone" size={14} />
-          <span>Archive ({ARCHIVE_PROJECTS.length})</span>
-        </button>
       </div>
 
       <div className="space-y-1.5">

@@ -238,7 +238,7 @@ export const ARCHIVE_PROJECTS = [
 
 export const EXPERIENCE_MILESTONES: ExperienceItem[] = [
   {
-    year: "2024 — Present",
+    year: "2023 — 2026",
     role: "BEng (Hons) Software Engineering",
     organization: "IIT / University of Westminster",
     details:
@@ -252,17 +252,10 @@ export const EXPERIENCE_MILESTONES: ExperienceItem[] = [
       "Crafted modern web solutions for commercial clients (CeyFish), configured Vercel CI/CD pipelines, and built high-conversion UI/UX.",
   },
   {
-    year: "2024",
+    year: "2024 - 2025",
     role: "Software Engineering Intern",
     organization: "SLT Mobitel (Pvt) Ltd",
     details:
       "Enterprise BCMS development with MERN stack. Digitized multi-level approval workflows and interactive hierarchy call-trees.",
-  },
-  {
-    year: "2023",
-    role: "Foundation in Higher Education (IT)",
-    organization: "IIT / University of Westminster",
-    details:
-      "Completed with Distinction. Core computing fundamentals, algorithm design, and data structures.",
   },
 ];
