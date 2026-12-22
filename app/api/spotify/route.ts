@@ -8,7 +8,7 @@ const RECENTLY_PLAYED_ENDPOINT =
   "https://api.spotify.com/v1/me/player/recently-played?limit=1";
 
 const CACHE_HEADERS = {
-  "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+  "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
 };
 
 export const dynamic = "force-dynamic";
@@ -105,11 +105,14 @@ async function getNowPlaying(
   }
 
   const data = (await response.json()) as CurrentlyPlayingResponse;
-  if (!data.is_playing || !data.item) {
+  if (!data.item) {
     return null;
   }
 
-  return normalizeMedia(data.item, { isPlaying: true, playedAt: null });
+  return normalizeMedia(data.item, {
+    isPlaying: Boolean(data.is_playing),
+    playedAt: null,
+  });
 }
 
 async function getLastPlayed(
