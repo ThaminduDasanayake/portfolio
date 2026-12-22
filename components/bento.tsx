@@ -70,11 +70,15 @@ function ConnectTile() {
   };
 
   return (
-    <div className={`${TILE_CLASSES} col-span-2 p-3.5 sm:col-span-4`}>
-      <h3 className={LABEL_CLASSES}>Connect</h3>
-      <p className="text-muted-foreground mt-1 text-xs">
-        {PERSONAL_INFO.availability}
-      </p>
+    <div
+      className={`${TILE_CLASSES} col-span-2 justify-between p-3.5 sm:col-span-4`}
+    >
+      <div>
+        <h3 className={LABEL_CLASSES}>Connect</h3>
+        <p className="text-muted-foreground mt-1 text-xs">
+          {PERSONAL_INFO.availability}
+        </p>
+      </div>
 
       <button
         type="button"
@@ -95,16 +99,16 @@ function ConnectTile() {
 
 function SocialLinks() {
   return (
-    <div className="col-span-2 grid grid-cols-2 gap-2 self-end justify-self-end sm:col-span-2">
+    <div className="col-span-2 ml-auto grid w-fit grid-cols-2 gap-2 self-end sm:col-span-2 sm:ml-0 sm:w-full">
       {SOCIAL_LINKS.map((link) => {
         const squareClasses =
-          "border-border/60 bg-background/50 flex h-12 w-12 items-center justify-center rounded-2xl border transition-colors [corner-shape:squircle]";
+          "border-border/60 bg-background/50 flex h-14 w-14 items-center justify-center rounded-2xl border transition-colors [corner-shape:squircle] sm:h-auto sm:w-full sm:aspect-square";
         const iconSrc = SOCIAL_ICONS[link.name as keyof typeof SOCIAL_ICONS];
         const icon =
           link.name === "X" ? (
             <span
               aria-hidden
-              className="h-5 w-5 bg-current"
+              className="h-6 w-6 bg-current sm:h-7 sm:w-7"
               style={{
                 maskImage: `url(${iconSrc})`,
                 maskSize: "contain",
@@ -120,9 +124,9 @@ function SocialLinks() {
             <Image
               src={iconSrc}
               alt=""
-              width={20}
-              height={20}
-              className="h-5 w-5 object-contain"
+              width={28}
+              height={28}
+              className="h-6 w-6 object-contain sm:h-7 sm:w-7"
             />
           );
 
