@@ -27,7 +27,6 @@ export const PERSONAL_INFO = {
   email: "thamindudasanayake@gmail.com",
   roleTitle: "Software Engineer",
   bio: "Software Engineer who loves to experiment, architect resilient systems, and build intuitive digital products with Next.js, TypeScript, Node.js, and AI workflows.",
-  availability: "Available for interesting projects & engineering roles",
 };
 
 export const CURRENT_FOCUS = "Building Chromaline and curating Syntax Stash.";

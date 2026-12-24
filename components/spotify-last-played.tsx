@@ -8,7 +8,7 @@ import type { SpotifyTrack } from "@/lib/spotify";
 const POLL_INTERVAL_MS = 60_000;
 
 const TILE_CLASSES =
-  "group border-border/50 relative col-span-2 flex aspect-square min-h-64 overflow-hidden rounded-3xl border [corner-shape:squircle] sm:col-span-4 sm:row-span-3 sm:min-h-0";
+  "group border-border/50 relative col-span-2 flex aspect-square min-h-64 overflow-hidden rounded-3xl border [corner-shape:squircle] sm:col-span-4 sm:min-h-0";
 const PILL_CLASSES =
   "inline-flex w-fit items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-2.5 py-1 font-mono text-[10px] tracking-wider text-white/90 uppercase backdrop-blur-md";
 
