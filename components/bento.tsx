@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
 import { CURRENT_FOCUS, PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
+import { cn } from "@/lib/utils";
 import { SpotifyLastPlayed } from "@/components/spotify-last-played";
 
 const TILE_CLASSES =
@@ -40,7 +41,10 @@ function LocalTimeTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} from-muted/20 col-span-1 min-h-28 flex-col bg-linear-to-br to-transparent p-3.5 sm:col-span-2 sm:min-h-0 sm:flex-1`}
+      className={cn(
+        TILE_CLASSES,
+        "from-muted/20 col-span-1 min-h-28 flex-col bg-linear-to-br to-transparent p-3.5 sm:col-span-2 sm:min-h-0 sm:flex-1"
+      )}
     >
       <div className="mt-auto">
         <p className="text-foreground font-mono text-[22px] leading-none font-semibold tracking-tight tabular-nums sm:text-2xl">
@@ -69,9 +73,12 @@ function ConnectTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} order-4 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-4`}
+      className={cn(
+        TILE_CLASSES,
+        "order-4 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-4"
+      )}
     >
-      <h3 className={`${LABEL_CLASSES} shrink-0`}>Connect</h3>
+      <h3 className={cn(LABEL_CLASSES, "shrink-0")}>Connect</h3>
 
       <button
         type="button"
@@ -98,7 +105,7 @@ function SocialLinks({
   className?: string;
 }) {
   return (
-    <div className={`grid gap-3 ${className}`}>
+    <div className={cn("grid gap-3", className)}>
       {links.map((link) => {
         const squareClasses =
           "border-border/60 bg-background/50 flex aspect-square w-full items-center justify-center rounded-2xl border transition-colors [corner-shape:squircle]";
@@ -136,7 +143,10 @@ function SocialLinks({
             target="_blank"
             rel="noopener noreferrer"
             aria-label={link.name}
-            className={`${squareClasses} hover:bg-muted/60 hover:border-border`}
+            className={cn(
+              squareClasses,
+              "hover:bg-muted/60 hover:border-border"
+            )}
           >
             {icon}
           </a>
@@ -145,7 +155,7 @@ function SocialLinks({
             key={link.name}
             role="img"
             aria-label={`${link.name} (link coming soon)`}
-            className={`${squareClasses} text-muted-foreground`}
+            className={cn(squareClasses, "text-muted-foreground")}
           >
             {link.name === "X" ? (
               icon
@@ -169,7 +179,10 @@ export function Bento() {
           <LocalTimeTile />
 
           <div
-            className={`${TILE_CLASSES} col-span-1 min-h-28 flex-col p-3.5 sm:min-h-0 sm:flex-1`}
+            className={cn(
+              TILE_CLASSES,
+              "col-span-1 min-h-28 flex-col p-3.5 sm:min-h-0 sm:flex-1"
+            )}
           >
             <h3 className={LABEL_CLASSES}>Currently</h3>
             <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
