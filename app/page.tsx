@@ -1,13 +1,16 @@
-"use client";
-
 import { ScrollProgress } from "@/components/scroll-progress";
 import { Header } from "@/components/header";
 import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Separator } from "@/components/ui/separator";
+import { getChromalineUpdate, UPDATES_REVALIDATE_SECONDS } from "@/lib/updates";
 
-export default function HomePage() {
+export const revalidate = UPDATES_REVALIDATE_SECONDS;
+
+export default async function HomePage() {
+  const chromalineUpdate = await getChromalineUpdate();
+
   return (
     <main className="bg-background text-foreground min-h-screen min-w-80 overflow-x-clip">
       <ScrollProgress className="bg-muted-foreground/60 fixed top-0 z-50 h-0.5" />
@@ -17,7 +20,7 @@ export default function HomePage() {
         <Separator />
         <Projects />
         <Separator />
-        <Bento />
+        <Bento chromalineUpdate={chromalineUpdate} />
         <Separator />
         <Experience />
       </div>
