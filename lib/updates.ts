@@ -10,7 +10,7 @@ const CHROMALINE_UPDATES_URL =
   process.env.CHROMALINE_UPDATES_URL ??
   "https://chromaline.vercel.app/api/latest";
 
-export const UPDATES_REVALIDATE_SECONDS = 300;
+const REVALIDATE_SECONDS = 300;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -51,7 +51,7 @@ function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
 export async function getChromalineUpdate(): Promise<ChromalineUpdate | null> {
   try {
     const response = await fetch(CHROMALINE_UPDATES_URL, {
-      next: { revalidate: UPDATES_REVALIDATE_SECONDS },
+      next: { revalidate: REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(4000),
     });
     if (!response.ok) return null;

@@ -4,9 +4,9 @@ import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Separator } from "@/components/ui/separator";
-import { getChromalineUpdate, UPDATES_REVALIDATE_SECONDS } from "@/lib/updates";
+import { getChromalineUpdate } from "@/lib/updates";
 
-export const revalidate = UPDATES_REVALIDATE_SECONDS;
+export const revalidate = 300;
 
 export default async function HomePage() {
   const chromalineUpdate = await getChromalineUpdate();
