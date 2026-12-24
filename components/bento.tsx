@@ -69,20 +69,15 @@ function ConnectTile() {
 
   return (
     <div
-      className={`${TILE_CLASSES} order-4 col-span-2 justify-between p-3.5 sm:order-0 sm:col-span-4`}
+      className={`${TILE_CLASSES} order-4 col-span-2 justify-between p-3.5 sm:order-0 sm:col-span-4 sm:flex-row sm:items-center sm:justify-between sm:gap-2`}
     >
-      <div>
-        <h3 className={LABEL_CLASSES}>Connect</h3>
-        <p className="text-muted-foreground mt-1 text-xs">
-          {PERSONAL_INFO.availability}
-        </p>
-      </div>
+      <h3 className={`${LABEL_CLASSES} shrink-0`}>Connect</h3>
 
       <button
         type="button"
         onClick={handleCopyEmail}
         aria-label="Copy email address"
-        className="border-border/70 bg-background/50 text-foreground hover:bg-muted/40 hover:border-border mt-3 inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 font-mono text-[11px] transition-all [corner-shape:squircle] active:scale-95"
+        className="border-border/70 bg-background/50 text-foreground hover:bg-muted/40 hover:border-border mt-3 inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-2 font-mono text-[11px] transition-all [corner-shape:squircle] active:scale-95 sm:mt-0 sm:w-auto sm:min-w-0 sm:px-2"
       >
         <span className="truncate">{PERSONAL_INFO.email}</span>
         {copied ? (
@@ -194,7 +189,7 @@ export function Bento() {
 
         <SocialLinks
           links={SOCIAL_LINKS.slice(2)}
-          className="order-6 self-start sm:order-none"
+          className="order-6 sm:order-none"
         />
       </div>
     </section>

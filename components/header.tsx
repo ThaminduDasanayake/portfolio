@@ -29,6 +29,13 @@ export function Header() {
           <p className="text-muted-foreground font-mono text-xs sm:text-sm">
             {PERSONAL_INFO.roleTitle}
           </p>
+          <p className="text-muted-foreground mt-1.5 flex items-center gap-1.5 font-mono text-[11px]">
+            <span
+              aria-hidden
+              className="size-1.5 shrink-0 rounded-full bg-[#1ed760]"
+            />
+            {PERSONAL_INFO.availability}
+          </p>
         </div>
 
         <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
