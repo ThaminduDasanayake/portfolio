@@ -61,7 +61,7 @@ function LocalTimeTile() {
 
 function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
   const href = update?.url ?? "https://chromaline.vercel.app/";
-  const title = update?.title ?? "Chromaline";
+  const title = update?.title ?? null;
   const embedUrl = update?.embedUrl
     ? `${update.embedUrl}${update.embedUrl.includes("?") ? "&" : "?"}theme=dark`
     : null;
@@ -76,7 +76,7 @@ function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
       {embedUrl && (
         <iframe
           src={embedUrl}
-          title={`${title} live preview`}
+          title={`${title ?? "Chromaline"} live preview`}
           loading="lazy"
           sandbox="allow-scripts allow-same-origin"
           className="pointer-events-none absolute inset-0 h-full w-full border-0 sm:pointer-events-auto"
@@ -87,9 +87,16 @@ function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="absolute top-3.5 left-4 z-10 font-mono text-[10px] tracking-wider text-white/70 uppercase transition-colors hover:text-white"
+        className="group absolute top-3.5 left-4 z-10 flex max-w-[60%] flex-col items-start gap-0.5"
       >
-        Chromaline
+        <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors group-hover:text-white/80">
+          Chromaline
+        </span>
+        {title && (
+          <span className="w-full truncate text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+            {title}
+          </span>
+        )}
       </a>
     </div>
   );

@@ -1,9 +1,7 @@
 export interface ChromalineUpdate {
   title: string;
-  description: string;
   url: string;
   embedUrl: string | null;
-  date: string | null;
 }
 
 const CHROMALINE_UPDATES_URL =
@@ -40,11 +38,8 @@ function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
 
   return {
     title,
-    description:
-      typeof latest.description === "string" ? latest.description.trim() : "",
     url: latest.url,
     embedUrl: isSafeUrl(latest.embedUrl) ? latest.embedUrl : null,
-    date: typeof latest.date === "string" ? latest.date : null,
   };
 }
 
