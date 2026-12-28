@@ -21,6 +21,7 @@ const SYNTAX_STASH_UPDATES_URL =
   "https://syntax-stash.vercel.app/api/latest";
 
 const REVALIDATE_SECONDS = 300;
+const SYNTAX_STASH_MAX_ITEMS = 3;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -55,26 +56,47 @@ function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
   };
 }
 
-function parseSyntaxStashUpdate(payload: unknown): SyntaxStashUpdate | null {
-  if (!isRecord(payload) || !isRecord(payload.latest)) return null;
+function parseSyntaxStashItem(value: unknown): SyntaxStashUpdate | null {
+  if (!isRecord(value)) return null;
 
-  const latest = payload.latest;
-  const title = typeof latest.title === "string" ? latest.title.trim() : "";
-  if (!title || !isSafeUrl(latest.url)) return null;
+  const title = typeof value.title === "string" ? value.title.trim() : "";
+  if (!title || !isSafeUrl(value.url)) return null;
 
   const category =
-    typeof latest.category === "string" ? latest.category.trim() : "";
+    typeof value.category === "string" ? value.category.trim() : "";
   const ogImageBg =
-    typeof latest.ogImageBg === "string" ? latest.ogImageBg.trim() : "";
+    typeof value.ogImageBg === "string" ? value.ogImageBg.trim() : "";
 
   return {
     title,
-    url: latest.url,
+    url: value.url,
     category: category || "Resources",
-    favicon: isSafeUrl(latest.favicon) ? latest.favicon : null,
-    ogImage: isSafeUrl(latest.ogImage) ? latest.ogImage : null,
+    favicon: isSafeUrl(value.favicon) ? value.favicon : null,
+    ogImage: isSafeUrl(value.ogImage) ? value.ogImage : null,
     ogImageBg: ogImageBg || null,
   };
+}
+
+function parseSyntaxStashUpdates(payload: unknown): SyntaxStashUpdate[] {
+  if (!isRecord(payload)) return [];
+
+  const rawItems = Array.isArray(payload.items)
+    ? payload.items
+    : isRecord(payload.latest)
+      ? [payload.latest]
+      : [];
+  const items: SyntaxStashUpdate[] = [];
+
+  for (const rawItem of rawItems) {
+    const item = parseSyntaxStashItem(rawItem);
+    if (!item) continue;
+    if (items.some((existing) => existing.url === item.url)) continue;
+
+    items.push(item);
+    if (items.length === SYNTAX_STASH_MAX_ITEMS) break;
+  }
+
+  return items;
 }
 
 export async function getChromalineUpdate(): Promise<ChromalineUpdate | null> {
@@ -92,17 +114,17 @@ export async function getChromalineUpdate(): Promise<ChromalineUpdate | null> {
   }
 }
 
-export async function getSyntaxStashUpdate(): Promise<SyntaxStashUpdate | null> {
+export async function getSyntaxStashUpdates(): Promise<SyntaxStashUpdate[]> {
   try {
     const response = await fetch(SYNTAX_STASH_UPDATES_URL, {
       next: { revalidate: REVALIDATE_SECONDS },
       signal: AbortSignal.timeout(4000),
     });
-    if (!response.ok) return null;
+    if (!response.ok) return [];
 
-    return parseSyntaxStashUpdate(await response.json());
+    return parseSyntaxStashUpdates(await response.json());
   } catch (error) {
-    console.error("Failed to fetch Syntax Stash latest update:", error);
-    return null;
+    console.error("Failed to fetch Syntax Stash latest updates:", error);
+    return [];
   }
 }

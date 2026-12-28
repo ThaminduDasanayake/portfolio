@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 import Image from "next/image";
-import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import {
+  CaretLeftIcon,
+  CaretRightIcon,
+  CheckIcon,
+  CopyIcon,
+} from "@phosphor-icons/react";
 import { CURRENT_FOCUS, PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
 import type { ChromalineUpdate, SyntaxStashUpdate } from "@/lib/updates";
 import { cn } from "@/lib/utils";
@@ -121,18 +126,14 @@ function parseOgImageStyle(ogImageBg: string | null) {
   return { isContain: isContain || backgroundColor !== null, backgroundColor };
 }
 
-function SyntaxStashUpdateTile({
-  update,
-}: {
-  update: SyntaxStashUpdate | null;
-}) {
+const SYNTAX_STASH_ROTATE_MS = 6000;
+
+function SyntaxStashSlideImage({ item }: { item: SyntaxStashUpdate }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const ogImage = update?.ogImage ?? null;
+  const ogImage = item.ogImage;
   const visibleImage = ogImage && failedImage !== ogImage ? ogImage : null;
-  const { isContain, backgroundColor } = parseOgImageStyle(
-    update?.ogImageBg ?? null
-  );
+  const { isContain, backgroundColor } = parseOgImageStyle(item.ogImageBg);
 
   useEffect(() => {
     const image = imageRef.current;
@@ -141,87 +142,260 @@ function SyntaxStashUpdateTile({
     }
   }, [visibleImage]);
 
+  if (!visibleImage) {
+    return (
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="from-muted/25 absolute inset-0 bg-linear-to-br via-transparent to-transparent" />
+        {item.favicon && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={item.favicon}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 object-contain opacity-50"
+          />
+        )}
+      </div>
+    );
+  }
+
   return (
-    <a
-      href={update?.url ?? "https://syntax-stash.vercel.app/"}
-      target="_blank"
-      rel="noopener noreferrer"
+    <div
+      className="absolute inset-0"
+      style={backgroundColor ? { backgroundColor } : undefined}
+    >
+      {isContain && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={visibleImage}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 blur-xl"
+        />
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        ref={imageRef}
+        src={visibleImage}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={() => setFailedImage(visibleImage)}
+        className={cn(
+          "relative h-full w-full transition-transform duration-500 group-hover:scale-[1.03]",
+          isContain ? "object-contain" : "object-cover"
+        )}
+      />
+    </div>
+  );
+}
+
+function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
+  const [index, setIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+  const tileRef = useRef<HTMLDivElement>(null);
+
+  const updateCount = updates.length;
+  const activeIndex = updateCount > 0 ? index % updateCount : 0;
+  const update = updates[activeIndex] ?? null;
+  const hasUpdate = update !== null;
+
+  useEffect(() => {
+    const node = tileRef.current;
+    if (!node) return;
+
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasUpdate]);
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      setIsPageVisible(!document.hidden);
+    };
+    handleVisibilityChange();
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+  }, []);
+
+  useEffect(() => {
+    if (
+      updateCount <= 1 ||
+      isHovered ||
+      isFocused ||
+      !isInView ||
+      !isPageVisible
+    ) {
+      return;
+    }
+    if (
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setIndex((activeIndex + 1) % updateCount);
+    }, SYNTAX_STASH_ROTATE_MS);
+    return () => window.clearTimeout(timer);
+  }, [activeIndex, isFocused, isHovered, isInView, isPageVisible, updateCount]);
+
+  const goTo = (nextIndex: number) => {
+    if (updateCount <= 1) return;
+    setIndex(((nextIndex % updateCount) + updateCount) % updateCount);
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target;
+    setIsFocused(
+      target instanceof HTMLElement && target.matches(":focus-visible")
+    );
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const nextTarget = event.relatedTarget;
+    if (
+      !(nextTarget instanceof Node) ||
+      !event.currentTarget.contains(nextTarget)
+    ) {
+      setIsFocused(false);
+    }
+  };
+
+  if (!update) {
+    return (
+      <a
+        href="https://syntax-stash.vercel.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(
+          TILE_CLASSES,
+          "order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+        )}
+      >
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="from-muted/25 absolute inset-0 bg-linear-to-br via-transparent to-transparent" />
+        </div>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-0.5 bg-linear-to-t from-black/95 via-black/60 to-transparent px-4 pt-16 pb-3.5">
+          <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
+            Syntax Stash
+          </span>
+        </div>
+      </a>
+    );
+  }
+
+  return (
+    <div
+      ref={tileRef}
+      role="group"
+      aria-roledescription="carousel"
+      aria-label="Latest Syntax Stash resources"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
       className={cn(
         TILE_CLASSES,
         "group order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
       )}
     >
-      {visibleImage ? (
-        <div
-          className="absolute inset-0"
-          style={backgroundColor ? { backgroundColor } : undefined}
-        >
-          {isContain && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={visibleImage}
-              alt=""
-              aria-hidden="true"
-              referrerPolicy="no-referrer"
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-35 blur-xl"
-            />
-          )}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            ref={imageRef}
-            src={visibleImage}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setFailedImage(visibleImage)}
-            className={cn(
-              "relative h-full w-full transition-transform duration-500 group-hover:scale-[1.03]",
-              isContain ? "object-contain" : "object-cover"
-            )}
-          />
-        </div>
-      ) : (
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="from-muted/25 absolute inset-0 bg-linear-to-br via-transparent to-transparent" />
-          {update?.favicon && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={update.favicon}
-              alt=""
-              referrerPolicy="no-referrer"
-              className="absolute top-1/2 left-1/2 h-16 w-16 -translate-x-1/2 -translate-y-1/2 object-contain opacity-50"
-            />
-          )}
-        </div>
-      )}
+      <a
+        key={update.url}
+        href={update.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${update.title} on Syntax Stash`}
+        className="absolute inset-0 motion-safe:animate-[syntax-stash-fade_450ms_ease-out]"
+      >
+        <SyntaxStashSlideImage item={update} />
+      </a>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-col gap-0.5 bg-linear-to-t from-black/95 via-black/60 to-transparent px-4 pt-16 pb-3.5">
-        <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
-          Syntax Stash
-        </span>
-        {update && (
-          <>
-            <span className="flex min-w-0 items-center gap-2">
-              {update.favicon && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={update.favicon}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-4 w-4 shrink-0 rounded-[3px] object-contain"
-                />
-              )}
-              <span className="truncate text-sm font-medium text-white">
-                {update.title}
-              </span>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 bg-linear-to-t from-black/95 via-black/70 to-transparent px-4 pt-16 pb-3.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
+            Syntax Stash
+          </span>
+          <span className="flex min-w-0 items-center gap-2">
+            {update.favicon && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={update.favicon}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-4 w-4 shrink-0 rounded-[3px] object-contain"
+              />
+            )}
+            <span className="truncate text-sm font-medium text-white">
+              {update.title}
             </span>
-            <span className="truncate font-mono text-[10px] tracking-wider text-white/55 uppercase">
-              {update.category}
-            </span>
-          </>
+          </span>
+          <span className="truncate font-mono text-[10px] tracking-wider text-white/55 uppercase">
+            {update.category}
+          </span>
+        </div>
+
+        {updateCount > 1 && (
+          <div className="pointer-events-auto flex shrink-0 items-center gap-1">
+            <div className="flex items-center">
+              {updates.map((item, itemIndex) => {
+                const isActive = itemIndex === activeIndex;
+                return (
+                  <button
+                    key={item.url}
+                    type="button"
+                    aria-label={`Show ${item.title}`}
+                    aria-current={isActive ? "true" : undefined}
+                    onClick={() => goTo(itemIndex)}
+                    className="group/dot flex h-7 w-4 items-center justify-center"
+                  >
+                    <span
+                      className={cn(
+                        "h-1.5 rounded-full transition-all duration-300",
+                        isActive
+                          ? "w-4 bg-white"
+                          : "w-1.5 bg-white/40 group-hover/dot:bg-white/75"
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="ml-0.5 flex items-center gap-1">
+              <button
+                type="button"
+                aria-label="Previous Syntax Stash resource"
+                onClick={() => goTo(activeIndex - 1)}
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-black/40 text-white/80 backdrop-blur-sm transition-colors [corner-shape:squircle] hover:border-white/30 hover:bg-black/60 hover:text-white"
+              >
+                <CaretLeftIcon size={13} weight="bold" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next Syntax Stash resource"
+                onClick={() => goTo(activeIndex + 1)}
+                className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-black/40 text-white/80 backdrop-blur-sm transition-colors [corner-shape:squircle] hover:border-white/30 hover:bg-black/60 hover:text-white"
+              >
+                <CaretRightIcon size={13} weight="bold" />
+              </button>
+            </div>
+          </div>
         )}
       </div>
-    </a>
+    </div>
   );
 }
 
@@ -338,10 +512,10 @@ function SocialLinks({
 
 export function Bento({
   chromalineUpdate = null,
-  syntaxStashUpdate = null,
+  syntaxStashUpdates = [],
 }: {
   chromalineUpdate?: ChromalineUpdate | null;
-  syntaxStashUpdate?: SyntaxStashUpdate | null;
+  syntaxStashUpdates?: SyntaxStashUpdate[];
 }) {
   return (
     <section className="w-full space-y-4">
@@ -373,7 +547,7 @@ export function Bento({
 
         <ChromalineUpdateTile update={chromalineUpdate} />
 
-        <SyntaxStashUpdateTile update={syntaxStashUpdate} />
+        <SyntaxStashUpdateTile updates={syntaxStashUpdates} />
 
         <ConnectTile />
 

@@ -69,6 +69,15 @@
   color: var(--selection-fg);
 }
 
+@keyframes syntax-stash-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
