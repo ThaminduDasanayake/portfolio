@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { SpotifyTrack } from "@/lib/spotify";
+import { cn } from "@/lib/utils";
 
 const POLL_INTERVAL_MS = 60_000;
 
@@ -85,7 +86,10 @@ export function SpotifyLastPlayed() {
   if (isLoading) {
     return (
       <div
-        className={`${TILE_CLASSES} bg-muted/10 flex flex-col justify-between p-4`}
+        className={cn(
+          TILE_CLASSES,
+          "bg-muted/10 flex flex-col justify-between p-4"
+        )}
       >
         <div className="bg-muted h-6 w-24 animate-pulse rounded-full" />
         <div className="space-y-2">
@@ -99,11 +103,14 @@ export function SpotifyLastPlayed() {
   if (!track) {
     return (
       <div
-        className={`${TILE_CLASSES} flex flex-col justify-between bg-[#0c0f0d] p-4`}
+        className={cn(
+          TILE_CLASSES,
+          "flex flex-col justify-between bg-[#0c0f0d] p-4"
+        )}
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,rgba(29,185,84,0.2),transparent_60%)]" />
 
-        <span className={`${PILL_CLASSES} relative z-10`}>
+        <span className={cn(PILL_CLASSES, "relative z-10")}>
           <Image
             src="/logos/spotify.svg"
             alt=""
