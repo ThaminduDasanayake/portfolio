@@ -4,12 +4,15 @@ import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Separator } from "@/components/ui/separator";
-import { getChromalineUpdate } from "@/lib/updates";
+import { getChromalineUpdate, getSyntaxStashUpdate } from "@/lib/updates";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const chromalineUpdate = await getChromalineUpdate();
+  const [chromalineUpdate, syntaxStashUpdate] = await Promise.all([
+    getChromalineUpdate(),
+    getSyntaxStashUpdate(),
+  ]);
 
   return (
     <main className="bg-background text-foreground min-h-screen min-w-80 overflow-x-clip">
@@ -20,7 +23,10 @@ export default async function HomePage() {
         <Separator />
         <Projects />
         <Separator />
-        <Bento chromalineUpdate={chromalineUpdate} />
+        <Bento
+          chromalineUpdate={chromalineUpdate}
+          syntaxStashUpdate={syntaxStashUpdate}
+        />
         <Separator />
         <Experience />
       </div>
