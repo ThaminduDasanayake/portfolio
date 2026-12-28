@@ -65,7 +65,8 @@ function LocalTimeTile() {
 }
 
 function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
-  const href = update?.url ?? "https://chromaline.vercel.app/";
+  const projectUrl = "https://chromaline.vercel.app/";
+  const componentUrl = update?.url ?? projectUrl;
   const title = update?.title ?? null;
   const embedUrl = update?.embedUrl
     ? `${update.embedUrl}${update.embedUrl.includes("?") ? "&" : "?"}theme=dark`
@@ -88,21 +89,26 @@ function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
         />
       )}
 
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="group absolute top-3.5 left-4 z-10 flex max-w-[60%] flex-col items-start gap-0.5"
-      >
-        <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors group-hover:text-white/80">
+      <div className="absolute top-3.5 left-4 z-10 flex max-w-[60%] flex-col items-start gap-0.5">
+        <a
+          href={projectUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors hover:text-white/80"
+        >
           Chromaline
-        </span>
+        </a>
         {title && (
-          <span className="w-full truncate text-sm font-medium text-white/90 transition-colors group-hover:text-white">
+          <a
+            href={componentUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full truncate text-sm font-medium text-white/90 transition-colors hover:text-white"
+          >
             {title}
-          </span>
+          </a>
         )}
-      </a>
+      </div>
     </div>
   );
 }
@@ -325,10 +331,20 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
 
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 bg-linear-to-t from-black/95 via-black/70 to-transparent px-4 pt-16 pb-3.5">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
+          <a
+            href="https://syntax-stash.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto w-fit font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors hover:text-white/80"
+          >
             Syntax Stash
-          </span>
-          <span className="flex min-w-0 items-center gap-2">
+          </a>
+          <a
+            href={update.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pointer-events-auto flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
+          >
             {update.favicon && (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -341,7 +357,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
             <span className="truncate text-sm font-medium text-white">
               {update.title}
             </span>
-          </span>
+          </a>
         </div>
 
         {updateCount > 1 && (
