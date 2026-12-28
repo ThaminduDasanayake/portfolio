@@ -342,9 +342,6 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
               {update.title}
             </span>
           </span>
-          <span className="truncate font-mono text-[10px] tracking-wider text-white/55 uppercase">
-            {update.category}
-          </span>
         </div>
 
         {updateCount > 1 && (
