@@ -4,14 +4,14 @@ import { Bento } from "@/components/bento";
 import { Projects } from "@/components/projects";
 import { Experience } from "@/components/experience";
 import { Separator } from "@/components/ui/separator";
-import { getChromalineUpdate, getSyntaxStashUpdate } from "@/lib/updates";
+import { getChromalineUpdate, getSyntaxStashUpdates } from "@/lib/updates";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [chromalineUpdate, syntaxStashUpdate] = await Promise.all([
+  const [chromalineUpdate, syntaxStashUpdates] = await Promise.all([
     getChromalineUpdate(),
-    getSyntaxStashUpdate(),
+    getSyntaxStashUpdates(),
   ]);
 
   return (
@@ -25,7 +25,7 @@ export default async function HomePage() {
         <Separator />
         <Bento
           chromalineUpdate={chromalineUpdate}
-          syntaxStashUpdate={syntaxStashUpdate}
+          syntaxStashUpdates={syntaxStashUpdates}
         />
         <Separator />
         <Experience />
