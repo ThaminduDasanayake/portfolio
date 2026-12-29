@@ -78,6 +78,28 @@
   }
 }
 
+@keyframes spotify-marquee {
+  0%,
+  10% {
+    transform: translateX(0);
+  }
+  90%,
+  100% {
+    transform: translateX(var(--marquee-distance));
+  }
+}
+
+.spotify-marquee {
+  animation: spotify-marquee var(--marquee-duration) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotify-marquee {
+    animation: none;
+  }
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

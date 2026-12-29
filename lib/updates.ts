@@ -5,6 +5,7 @@ export interface ChromalineUpdate {
 }
 
 export interface SyntaxStashUpdate {
+  appUrl: string | null;
   category: string;
   favicon: string | null;
   ogImage: string | null;
@@ -21,7 +22,7 @@ const SYNTAX_STASH_UPDATES_URL =
   "https://syntax-stash.vercel.app/api/latest";
 
 const REVALIDATE_SECONDS = 300;
-const SYNTAX_STASH_MAX_ITEMS = 3;
+const SYNTAX_STASH_MAX_ITEMS = 5;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -68,6 +69,7 @@ function parseSyntaxStashItem(value: unknown): SyntaxStashUpdate | null {
     typeof value.ogImageBg === "string" ? value.ogImageBg.trim() : "";
 
   return {
+    appUrl: isSafeUrl(value.appUrl) ? value.appUrl : null,
     title,
     url: value.url,
     category: category || "Resources",
