@@ -523,13 +523,15 @@ function SocialLinks({
   );
 }
 
+interface BentoProps {
+  chromalineUpdate?: ChromalineUpdate | null;
+  syntaxStashUpdates?: SyntaxStashUpdate[];
+}
+
 export function Bento({
   chromalineUpdate = null,
   syntaxStashUpdates = [],
-}: {
-  chromalineUpdate?: ChromalineUpdate | null;
-  syntaxStashUpdates?: SyntaxStashUpdate[];
-}) {
+}: BentoProps) {
   return (
     <section className="w-full space-y-4">
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
