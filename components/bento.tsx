@@ -303,6 +303,8 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
     );
   }
 
+  const resourceHref = update.appUrl ?? update.url;
+
   return (
     <div
       ref={tileRef}
@@ -319,8 +321,8 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
       )}
     >
       <a
-        key={update.url}
-        href={update.url}
+        key={resourceHref}
+        href={resourceHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${update.title} on Syntax Stash`}
@@ -340,7 +342,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
             Syntax Stash
           </a>
           <a
-            href={update.url}
+            href={resourceHref}
             target="_blank"
             rel="noopener noreferrer"
             className="pointer-events-auto flex min-w-0 items-center gap-2 transition-opacity hover:opacity-80"
@@ -429,7 +431,7 @@ function ConnectTile() {
     <div
       className={cn(
         TILE_CLASSES,
-        "order-6 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-4"
+        "order-6 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-6"
       )}
     >
       <h3 className={cn(LABEL_CLASSES, "shrink-0")}>Connect</h3>
@@ -543,21 +545,19 @@ export function Bento({
           <div
             className={cn(
               TILE_CLASSES,
-              "col-span-1 min-h-28 flex-col p-3.5 sm:min-h-0 sm:flex-1"
+              "col-span-1 min-h-28 flex-col p-3.5 sm:min-h-0 sm:flex-1 sm:p-3"
             )}
           >
             <h3 className={LABEL_CLASSES}>Currently</h3>
-            <p className="text-muted-foreground mt-2 text-xs leading-relaxed">
+            <p className="text-muted-foreground mt-2 text-xs leading-relaxed sm:mt-1 sm:leading-snug">
               {CURRENT_FOCUS}
             </p>
           </div>
 
-          <div className="hidden sm:contents">
-            <SocialLinks
-              links={SOCIAL_LINKS.slice(0, 2)}
-              className="w-full grid-cols-2"
-            />
-          </div>
+          <SocialLinks
+            links={SOCIAL_LINKS}
+            className="hidden w-full shrink-0 grid-cols-2 sm:grid"
+          />
         </div>
 
         <ChromalineUpdateTile update={chromalineUpdate} />
@@ -565,13 +565,6 @@ export function Bento({
         <SyntaxStashUpdateTile updates={syntaxStashUpdates} />
 
         <ConnectTile />
-
-        <div className="hidden sm:contents">
-          <SocialLinks
-            links={SOCIAL_LINKS.slice(2)}
-            className="col-span-2 w-full grid-cols-2"
-          />
-        </div>
 
         <SocialLinks
           links={SOCIAL_LINKS}
