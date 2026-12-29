@@ -94,10 +94,6 @@
   will-change: transform;
 }
 
-.group:hover .spotify-marquee {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .spotify-marquee {
     animation: none;
