@@ -1,12 +1,115 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import Image from "next/image";
 import { ArrowUpRightIcon } from "@phosphor-icons/react";
 import type { SpotifyTrack } from "@/lib/spotify";
 import { cn } from "@/lib/utils";
 
 const POLL_INTERVAL_MS = 60_000;
+const MARQUEE_GAP = 48;
+const MARQUEE_SPEED = 40;
+const MARQUEE_TRAVEL_FRACTION = 0.8;
+const MARQUEE_MIN_DURATION = 8;
+
+function MarqueeText({
+  text,
+  className,
+}: {
+  text: string;
+  className?: string;
+}) {
+  const viewportRef = useRef<HTMLParagraphElement>(null);
+  const measureRef = useRef<HTMLSpanElement>(null);
+  const [marquee, setMarquee] = useState<{
+    distance: number;
+    duration: number;
+  } | null>(null);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const measure = measureRef.current;
+    if (!viewport || !measure) return;
+
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const measureOverflow = () => {
+      const textWidth = measure.getBoundingClientRect().width;
+      const overflow = textWidth - viewport.clientWidth;
+      const distance = textWidth + MARQUEE_GAP;
+
+      setMarquee((current) => {
+        if (mediaQuery.matches || overflow <= 1) {
+          return current === null ? current : null;
+        }
+
+        const duration = Math.max(
+          MARQUEE_MIN_DURATION,
+          distance / (MARQUEE_SPEED * MARQUEE_TRAVEL_FRACTION)
+        );
+
+        if (
+          current &&
+          Math.abs(current.distance - distance) < 0.5 &&
+          Math.abs(current.duration - duration) < 0.05
+        ) {
+          return current;
+        }
+
+        return { distance, duration };
+      });
+    };
+
+    const observer = new ResizeObserver(measureOverflow);
+    observer.observe(viewport);
+    observer.observe(measure);
+    mediaQuery.addEventListener("change", measureOverflow);
+
+    return () => {
+      observer.disconnect();
+      mediaQuery.removeEventListener("change", measureOverflow);
+    };
+  }, []);
+
+  return (
+    <p
+      ref={viewportRef}
+      className={cn("relative overflow-hidden whitespace-nowrap", className)}
+    >
+      <span
+        ref={measureRef}
+        aria-hidden="true"
+        className="invisible absolute top-0 left-0 w-max"
+      >
+        {text}
+      </span>
+
+      {marquee ? (
+        <span
+          className="spotify-marquee flex w-max"
+          style={
+            {
+              columnGap: `${MARQUEE_GAP}px`,
+              "--marquee-distance": `-${marquee.distance}px`,
+              "--marquee-duration": `${marquee.duration}s`,
+            } as CSSProperties
+          }
+        >
+          <span>{text}</span>
+          <span aria-hidden="true">{text}</span>
+        </span>
+      ) : (
+        <span className="block truncate">{text}</span>
+      )}
+    </p>
+  );
+}
 
 const TILE_CLASSES =
   "group border-border/50 relative col-span-2 flex aspect-square min-h-64 overflow-hidden rounded-3xl border [corner-shape:squircle] sm:col-span-4 sm:min-h-0";
@@ -190,10 +293,12 @@ export function SpotifyLastPlayed() {
         </span>
 
         <div className="flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <p className="truncate text-base font-medium text-white sm:text-lg">
-              {track.title}
-            </p>
+          <div className="min-w-0 flex-1">
+            <MarqueeText
+              key={track.title}
+              text={track.title}
+              className="text-base font-medium text-white sm:text-lg"
+            />
             <p className="mt-0.5 truncate text-xs text-white/70 sm:text-sm">
               {track.artist}
               {track.album ? ` · ${track.album}` : ""}
