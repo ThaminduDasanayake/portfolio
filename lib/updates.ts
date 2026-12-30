@@ -1,4 +1,5 @@
 export interface ChromalineComponent {
+  slug: string;
   title: string;
   url: string;
   embedUrl: string | null;
@@ -27,6 +28,14 @@ const SYNTAX_STASH_UPDATES_URL =
 
 const REVALIDATE_SECONDS = 300;
 const SYNTAX_STASH_MAX_ITEMS = 5;
+const CHROMALINE_FEATURED_SLUGS = new Set([
+  "heat-word",
+  "like",
+  "toggle",
+  "heatmap",
+  "seek",
+  "button",
+]);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -50,10 +59,12 @@ function isSafeUrl(value: unknown): value is string {
 function parseChromalineComponent(value: unknown): ChromalineComponent | null {
   if (!isRecord(value)) return null;
 
+  const slug = typeof value.slug === "string" ? value.slug.trim() : "";
   const title = typeof value.title === "string" ? value.title.trim() : "";
   if (!title || !isSafeUrl(value.url)) return null;
 
   return {
+    slug,
     title,
     url: value.url,
     embedUrl: isSafeUrl(value.embedUrl) ? value.embedUrl : null,
@@ -77,10 +88,10 @@ function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
     parseChromalineComponent(payload.latest) ?? parsedItems[0] ?? null;
   if (!latest) return null;
 
-  const items = [
-    latest,
-    ...parsedItems.filter((item) => item.url !== latest.url),
-  ];
+  const featuredItems = parsedItems.filter((item) =>
+    CHROMALINE_FEATURED_SLUGS.has(item.slug)
+  );
+  const items = featuredItems.length > 0 ? featuredItems : [latest];
 
   return { ...latest, items };
 }

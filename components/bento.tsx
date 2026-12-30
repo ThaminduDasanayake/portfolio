@@ -87,6 +87,7 @@ function ChromalineShowcase({ update }: { update: ChromalineUpdate | null }) {
       : update
         ? [
             {
+              slug: update.slug,
               title: update.title,
               url: update.url,
               embedUrl: update.embedUrl,
