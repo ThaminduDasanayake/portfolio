@@ -125,13 +125,23 @@ function ChromalineShowcase({ update }: { update: ChromalineUpdate | null }) {
             className="pointer-events-none absolute inset-0 h-full w-full border-0 sm:pointer-events-auto"
           />
         )}
+      </div>
 
-        <div className="absolute top-3.5 left-4 z-10 flex max-w-[70%] flex-col items-start gap-0.5">
+      <div
+        className={cn(
+          TILE_CLASSES,
+          "order-5 col-span-2 flex-row items-center justify-between gap-3 p-3.5 sm:order-0 sm:col-span-2 sm:flex-col sm:items-stretch sm:gap-0"
+        )}
+      >
+        <div className="flex min-w-0 flex-col items-start gap-0.5">
           <a
             href={CHROMALINE_PROJECT_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors hover:text-white/80"
+            className={cn(
+              LABEL_CLASSES,
+              "hover:text-foreground w-fit transition-colors"
+            )}
           >
             Chromaline
           </a>
@@ -141,36 +151,15 @@ function ChromalineShowcase({ update }: { update: ChromalineUpdate | null }) {
               href={componentUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full truncate text-sm font-medium text-white/90 transition-colors hover:text-white motion-safe:animate-[syntax-stash-fade_300ms_ease-out]"
+              className="text-foreground w-full truncate text-sm font-medium transition-opacity hover:opacity-80 motion-safe:animate-[syntax-stash-fade_300ms_ease-out]"
             >
               {title}
             </a>
           )}
-        </div>
-      </div>
-
-      <div
-        className={cn(
-          TILE_CLASSES,
-          "order-5 col-span-2 flex-row items-center justify-between gap-3 p-3.5 sm:order-0 sm:col-span-2 sm:flex-col sm:items-stretch sm:gap-0"
-        )}
-      >
-        <div className="flex items-baseline justify-between gap-2 sm:flex-col sm:items-start sm:gap-1">
-          <h3 className={LABEL_CLASSES}>Components</h3>
-          <p
-            className="text-foreground font-mono text-lg leading-none font-medium tracking-tight tabular-nums"
-            aria-label={
-              count > 0
-                ? `Component ${activeIndex + 1} of ${count}`
-                : "No components available"
-            }
-          >
-            {count > 0
-              ? `${String(activeIndex + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")}`
-              : "—"}
-          </p>
           <span className="sr-only" role="status" aria-live="polite">
-            {active ? `Showing ${active.title}` : ""}
+            {active
+              ? `Showing ${active.title}${count > 0 ? `, component ${activeIndex + 1} of ${count}` : ""}`
+              : ""}
           </span>
         </div>
 
@@ -540,7 +529,9 @@ function ConnectTile() {
         "order-7 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-4"
       )}
     >
-      <h3 className={cn(LABEL_CLASSES, "shrink-0")}>Connect</h3>
+      <h3 className={cn(LABEL_CLASSES, "shrink-0 text-xs font-medium")}>
+        Connect
+      </h3>
 
       <button
         type="button"
@@ -571,12 +562,14 @@ function ResumeTile() {
         "group/resume order-8 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-2"
       )}
     >
-      <div className="flex min-w-0 flex-col gap-0.5">
-        <span className={LABEL_CLASSES}>Résumé</span>
-        <span className="text-muted-foreground font-mono text-[10px] tracking-wider">
-          PDF
-        </span>
-      </div>
+      <span
+        className={cn(
+          LABEL_CLASSES,
+          "group-hover/resume:text-foreground text-xs font-medium transition-colors"
+        )}
+      >
+        Résumé
+      </span>
       <span
         aria-hidden
         className="border-border/70 bg-background/50 text-muted-foreground group-hover/resume:border-border group-hover/resume:text-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors [corner-shape:squircle]"
