@@ -76,7 +76,7 @@ function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
     <div
       className={cn(
         TILE_CLASSES,
-        "order-4 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+        "order-4 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-6"
       )}
     >
       {embedUrl && (
@@ -287,7 +287,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
         rel="noopener noreferrer"
         className={cn(
           TILE_CLASSES,
-          "order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+          "order-5 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-6"
         )}
       >
         <div className="absolute inset-0 overflow-hidden">
@@ -317,7 +317,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
       onBlur={handleBlur}
       className={cn(
         TILE_CLASSES,
-        "group order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+        "group order-5 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-6"
       )}
     >
       <a
