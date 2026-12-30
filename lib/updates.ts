@@ -1,7 +1,11 @@
-export interface ChromalineUpdate {
+export interface ChromalineComponent {
   title: string;
   url: string;
   embedUrl: string | null;
+}
+
+export interface ChromalineUpdate extends ChromalineComponent {
+  items: ChromalineComponent[];
 }
 
 export interface SyntaxStashUpdate {
@@ -43,18 +47,42 @@ function isSafeUrl(value: unknown): value is string {
   }
 }
 
-function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
-  if (!isRecord(payload) || !isRecord(payload.latest)) return null;
+function parseChromalineComponent(value: unknown): ChromalineComponent | null {
+  if (!isRecord(value)) return null;
 
-  const latest = payload.latest;
-  const title = typeof latest.title === "string" ? latest.title.trim() : "";
-  if (!title || !isSafeUrl(latest.url)) return null;
+  const title = typeof value.title === "string" ? value.title.trim() : "";
+  if (!title || !isSafeUrl(value.url)) return null;
 
   return {
     title,
-    url: latest.url,
-    embedUrl: isSafeUrl(latest.embedUrl) ? latest.embedUrl : null,
+    url: value.url,
+    embedUrl: isSafeUrl(value.embedUrl) ? value.embedUrl : null,
   };
+}
+
+function parseChromalineUpdate(payload: unknown): ChromalineUpdate | null {
+  if (!isRecord(payload)) return null;
+
+  const rawItems = Array.isArray(payload.items) ? payload.items : [];
+  const parsedItems: ChromalineComponent[] = [];
+
+  for (const rawItem of rawItems) {
+    const item = parseChromalineComponent(rawItem);
+    if (!item) continue;
+    if (parsedItems.some((existing) => existing.url === item.url)) continue;
+    parsedItems.push(item);
+  }
+
+  const latest =
+    parseChromalineComponent(payload.latest) ?? parsedItems[0] ?? null;
+  if (!latest) return null;
+
+  const items = [
+    latest,
+    ...parsedItems.filter((item) => item.url !== latest.url),
+  ];
+
+  return { ...latest, items };
 }
 
 function parseSyntaxStashItem(value: unknown): SyntaxStashUpdate | null {
