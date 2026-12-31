@@ -3,13 +3,19 @@
 import { useEffect, useRef, useState, type FocusEvent } from "react";
 import Image from "next/image";
 import {
+  ArrowCounterClockwiseIcon,
+  ArrowUpRightIcon,
   CaretLeftIcon,
   CaretRightIcon,
   CheckIcon,
   CopyIcon,
 } from "@phosphor-icons/react";
 import { CURRENT_FOCUS, PERSONAL_INFO, SOCIAL_LINKS } from "@/lib/data";
-import type { ChromalineUpdate, SyntaxStashUpdate } from "@/lib/updates";
+import type {
+  ChromalineComponent,
+  ChromalineUpdate,
+  SyntaxStashUpdate,
+} from "@/lib/updates";
 import { cn } from "@/lib/utils";
 import { SpotifyLastPlayed } from "@/components/spotify-last-played";
 
@@ -64,52 +70,142 @@ function LocalTimeTile() {
   );
 }
 
-function ChromalineUpdateTile({ update }: { update: ChromalineUpdate | null }) {
-  const projectUrl = "https://chromaline.vercel.app/";
-  const componentUrl = update?.url ?? projectUrl;
-  const title = update?.title ?? null;
-  const embedUrl = update?.embedUrl
-    ? `${update.embedUrl}${update.embedUrl.includes("?") ? "&" : "?"}theme=dark`
-    : null;
+const CHROMALINE_PROJECT_URL = "https://chromaline.vercel.app/";
+const CONTROL_BUTTON_CLASSES =
+  "border-border/70 bg-background/50 text-muted-foreground hover:border-border hover:text-foreground focus-visible:ring-foreground/40 flex h-7 w-7 items-center justify-center rounded-lg border transition-colors [corner-shape:squircle] focus-visible:ring-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-35";
+
+function themedEmbedUrl(component: ChromalineComponent | null) {
+  const embedUrl = component?.embedUrl;
+  if (!embedUrl) return null;
+  return `${embedUrl}${embedUrl.includes("?") ? "&" : "?"}theme=dark`;
+}
+
+function ChromalineShowcase({ update }: { update: ChromalineUpdate | null }) {
+  const items =
+    update?.items && update.items.length > 0
+      ? update.items
+      : update
+        ? [
+            {
+              slug: update.slug,
+              title: update.title,
+              url: update.url,
+              embedUrl: update.embedUrl,
+            },
+          ]
+        : [];
+  const count = items.length;
+  const [index, setIndex] = useState(0);
+  const [previewKey, setPreviewKey] = useState(0);
+  const activeIndex = count > 0 ? index % count : 0;
+  const active = items[activeIndex] ?? null;
+  const embedUrl = themedEmbedUrl(active);
+  const componentUrl = active?.url ?? CHROMALINE_PROJECT_URL;
+  const title = active?.title ?? null;
+
+  const step = (delta: number) => {
+    if (count <= 1) return;
+    setIndex((current) => (((current + delta) % count) + count) % count);
+  };
 
   return (
-    <div
-      className={cn(
-        TILE_CLASSES,
-        "order-4 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
-      )}
-    >
-      {embedUrl && (
-        <iframe
-          src={embedUrl}
-          title={`${title ?? "Chromaline"} live preview`}
-          loading="lazy"
-          sandbox="allow-scripts allow-same-origin"
-          className="pointer-events-none absolute inset-0 h-full w-full border-0 sm:pointer-events-auto"
-        />
-      )}
+    <>
+      <div
+        className={cn(
+          TILE_CLASSES,
+          "order-4 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-4"
+        )}
+      >
+        {embedUrl && (
+          <iframe
+            key={`${active?.url}-${previewKey}`}
+            src={embedUrl}
+            title={`${title ?? "Chromaline"} live preview`}
+            loading="lazy"
+            sandbox="allow-scripts allow-same-origin"
+            className="pointer-events-none absolute inset-0 h-full w-full border-0 sm:pointer-events-auto"
+          />
+        )}
+      </div>
 
-      <div className="absolute top-3.5 left-4 z-10 flex max-w-[60%] flex-col items-start gap-0.5">
-        <a
-          href={projectUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-[10px] tracking-wider text-white/60 uppercase transition-colors hover:text-white/80"
-        >
-          Chromaline
-        </a>
-        {title && (
+      <div
+        className={cn(
+          TILE_CLASSES,
+          "order-5 col-span-2 flex-row items-center justify-between gap-3 p-3.5 sm:order-0 sm:col-span-2 sm:flex-col sm:items-stretch sm:gap-0"
+        )}
+      >
+        <div className="flex min-w-0 flex-col items-start gap-0.5">
+          <a
+            href={CHROMALINE_PROJECT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              LABEL_CLASSES,
+              "hover:text-foreground w-fit transition-colors"
+            )}
+          >
+            Chromaline
+          </a>
+          {title && (
+            <a
+              key={active?.url}
+              href={componentUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-foreground w-full truncate text-sm font-medium transition-opacity hover:opacity-80 motion-safe:animate-[syntax-stash-fade_300ms_ease-out]"
+            >
+              {title}
+            </a>
+          )}
+          <span className="sr-only" role="status" aria-live="polite">
+            {active
+              ? `Showing ${active.title}${count > 0 ? `, component ${activeIndex + 1} of ${count}` : ""}`
+              : ""}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label="Previous Chromaline component"
+            onClick={() => step(-1)}
+            disabled={count <= 1}
+            className={CONTROL_BUTTON_CLASSES}
+          >
+            <CaretLeftIcon size={13} weight="bold" />
+          </button>
+          <button
+            type="button"
+            aria-label="Next Chromaline component"
+            onClick={() => step(1)}
+            disabled={count <= 1}
+            className={CONTROL_BUTTON_CLASSES}
+          >
+            <CaretRightIcon size={13} weight="bold" />
+          </button>
+          <button
+            type="button"
+            aria-label="Reload Chromaline preview"
+            onClick={() => setPreviewKey((current) => current + 1)}
+            disabled={!embedUrl}
+            className={CONTROL_BUTTON_CLASSES}
+          >
+            <ArrowCounterClockwiseIcon size={13} weight="bold" />
+          </button>
           <a
             href={componentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full truncate text-sm font-medium text-white/90 transition-colors hover:text-white"
+            aria-label={
+              active ? `Open ${active.title} in Chromaline` : "Open Chromaline"
+            }
+            className={CONTROL_BUTTON_CLASSES}
           >
-            {title}
+            <ArrowUpRightIcon size={13} weight="bold" />
           </a>
-        )}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -287,7 +383,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
         rel="noopener noreferrer"
         className={cn(
           TILE_CLASSES,
-          "order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+          "order-6 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-6"
         )}
       >
         <div className="absolute inset-0 overflow-hidden">
@@ -317,7 +413,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
       onBlur={handleBlur}
       className={cn(
         TILE_CLASSES,
-        "group order-5 col-span-2 h-48 sm:order-0 sm:col-span-6 sm:h-52"
+        "group order-6 col-span-2 aspect-[1200/630] sm:order-0 sm:col-span-6"
       )}
     >
       <a
@@ -353,7 +449,7 @@ function SyntaxStashUpdateTile({ updates }: { updates: SyntaxStashUpdate[] }) {
                 src={update.favicon}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="h-4 w-4 shrink-0 rounded-[3px] object-contain"
+                className="h-5 w-5 shrink-0 rounded-[3px] object-contain"
               />
             )}
             <span className="truncate text-sm font-medium text-white">
@@ -431,10 +527,12 @@ function ConnectTile() {
     <div
       className={cn(
         TILE_CLASSES,
-        "order-6 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-6"
+        "order-7 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-4"
       )}
     >
-      <h3 className={cn(LABEL_CLASSES, "shrink-0")}>Connect</h3>
+      <h3 className={cn(LABEL_CLASSES, "shrink-0 text-xs font-medium")}>
+        Connect
+      </h3>
 
       <button
         type="button"
@@ -450,6 +548,36 @@ function ConnectTile() {
         )}
       </button>
     </div>
+  );
+}
+
+function ResumeTile() {
+  return (
+    <a
+      href="/resume.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open résumé PDF"
+      className={cn(
+        TILE_CLASSES,
+        "group/resume order-8 col-span-2 flex-row items-center justify-between gap-2 p-3.5 sm:order-0 sm:col-span-2"
+      )}
+    >
+      <span
+        className={cn(
+          LABEL_CLASSES,
+          "group-hover/resume:text-foreground text-xs font-medium transition-colors"
+        )}
+      >
+        Résumé
+      </span>
+      <span
+        aria-hidden
+        className="border-border/70 bg-background/50 text-muted-foreground group-hover/resume:border-border group-hover/resume:text-foreground flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors [corner-shape:squircle]"
+      >
+        <ArrowUpRightIcon size={13} weight="bold" />
+      </span>
+    </a>
   );
 }
 
@@ -560,15 +688,17 @@ export function Bento({
           />
         </div>
 
-        <ChromalineUpdateTile update={chromalineUpdate} />
+        <ChromalineShowcase update={chromalineUpdate} />
 
         <SyntaxStashUpdateTile updates={syntaxStashUpdates} />
 
         <ConnectTile />
 
+        <ResumeTile />
+
         <SocialLinks
           links={SOCIAL_LINKS}
-          className="order-7 col-span-2 w-full grid-cols-4 sm:hidden"
+          className="order-9 col-span-2 w-full grid-cols-4 sm:hidden"
         />
       </div>
     </section>
